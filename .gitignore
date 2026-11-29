@@ -1,0 +1,29 @@
+# Archivos del sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+*.bak
+~$*
+
+# PDFs personales y borradores privados (no subir al repositorio público)
+Gabriela_Castelli_CV_*.pdf
+Cover Letter*.pdf
+borradores/
+drafts/
+privado/
+
+# Foto de perfil personal (.jpg)
+Foto_perfil_*.jpg
+assets/foto_perfil.jpg
+
+# Archivos locales privados con datos bancarios, pago móvil, PayPal, ACH o contacto (NO subir a GitHub)
+*.local.md
+*.local.txt
+datos_contacto.local.md
+donaciones.local.md
+datos_bancarios_privados.md
+pago_movil.local.md
+ach_zinli.local.md
+cuenta_usa.local.md
