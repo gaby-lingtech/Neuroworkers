@@ -10,17 +10,17 @@
 
 ## Saludo y motivo de contacto
 
-* Hola [Nombre de quien recluta o "equipo de selección de Empresa"],
+* Hola [Nombre de quien recluta o "equipo de selección de Empresa"].
 * Me postulo para el rol de **[Nombre del puesto]** en **[Empresa]**.
-* Me interesa su trabajo en [menciona 1 tema, producto, enfoque o proyecto de la empresa].
+* [Adapta esta línea a la vacante: menciona 1 tema, producto, enfoque o proyecto real de la empresa].
 
 ---
 
 ## Por qué encajo en este rol
 
-* Cuento con experiencia en [área principal, ej. redacción, edición, comunicación, operación remota].
+* Cuento con experiencia en [área principal: escritura, edición, comunicación, operación remota o la que pida el rol].
 * Trabajo de forma autónoma y clara en entornos [remotos / asíncronos / por proyectos].
-* [Escribe 1 línea corta sobre un logro, habilidad o experiencia directa que responda a lo que pide la vacante].
+* [Adapta a la vacante: escribe 1 logro, habilidad o experiencia directa que responda a lo que pide el anuncio].
 * [Escribe 1 segunda línea corta con otra habilidad o herramienta útil para el puesto].
 
 ---
@@ -42,3 +42,10 @@
 Saludos cordiales,  
 **[Nombre y Apellido]**  
 [Correo electrónico] | [Enlace principal]
+
+---
+
+## Guía rápida para completar esta carta
+
+* Cambia siempre el gancho inicial y al menos una viñeta de experiencia para que no suene genérica.
+* Mantén el texto breve para que pueda leerse en menos de un minuto.
