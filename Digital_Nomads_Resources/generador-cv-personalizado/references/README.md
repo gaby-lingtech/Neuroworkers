@@ -1,10 +1,9 @@
-# Plantillas | Templates
+# Referencias | References
 
-Esta carpeta guarda las plantillas base para postulaciones y currículums. | This folder stores base templates for job applications and resumes.
+Esta carpeta guarda ejemplos y modelos de referencia para redactar currículums y cartas de presentación. | This folder stores reference examples and models for drafting resumes and cover letters.
 
-* 📄 **cv-template.md:** Base para armar y adaptar currículums. | Base template to build and tailor resumes.
-* ✉️ **cover-letter-template.md:** Base para redactar cartas de presentación. | Base template to draft cover letters.
-* 📝 **application-answers-template.md:** Base para responder preguntas de postulación. | Base template to answer application questions.
+* 📄 **cv_referencia.md:** Ejemplo de referencia para estructurar y adaptar currículums. | Reference example to structure and tailor resumes.
+* ✉️ **cover_letter_referencia.md:** Ejemplo de referencia para redactar cartas de presentación. | Reference example to draft cover letters.
 
 ## Privacidad | Privacy
 
