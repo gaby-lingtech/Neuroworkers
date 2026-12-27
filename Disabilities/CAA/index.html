@@ -52,7 +52,7 @@
       --focus-color: #8CA8FF;
     }
 
-    /* 3. MODO ALTO CONTRASTE (Extensión de accesibilidad para el tablero) */
+    /* 3. MODO ALTO CONTRASTE */
     [data-theme="contrast"] {
       --bg-color: #000000;
       --surface-color: #000000;
@@ -92,7 +92,6 @@
       min-height: 100vh;
     }
 
-    /* Foco visible por teclado (WCAG) */
     :is(button, select, input, dialog):focus-visible {
       outline: 3px solid var(--focus-color);
       outline-offset: 2px;
@@ -104,17 +103,38 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding: var(--spacing);
+      padding: 14px 24px;
       border-bottom: 2px solid var(--border-color);
       background-color: var(--surface-color);
-      gap: 8px;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .app-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-color);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       align-items: center;
+      justify-content: flex-end;
+      padding-right: 4px;
+    }
+
+    .controls select {
+      max-width: 150px;
     }
 
     .btn-small {
@@ -129,6 +149,12 @@
       font-weight: 600;
       cursor: pointer;
       max-width: 240px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .btn-small.active-edit {
@@ -335,8 +361,12 @@
 <body>
 
   <header>
-    <button id="btn-back" class="btn-small" style="visibility: hidden;">← Volver</button>
+    <div class="header-left">
+      <button id="btn-back" class="btn-small" style="display: none;">← Volver</button>
+      <h1 class="app-title">Mi Voz CAA</h1>
+    </div>
     <div class="controls">
+      <button id="btn-install" class="btn-small" aria-label="Instalar aplicación">⬇ Instalar</button>
       <button id="btn-lock" class="btn-small" aria-label="Bloquear o desbloquear edición">🔒 Edición</button>
       <button id="btn-lang" class="btn-small" aria-label="Cambiar idioma de voz">Voz: ES</button>
       <select id="voice-select" class="btn-small" aria-label="Elegir voz">
@@ -537,6 +567,7 @@
 
     const boardEl = document.getElementById("board");
     const backBtn = document.getElementById("btn-back");
+    const installBtn = document.getElementById("btn-install");
     const lockBtn = document.getElementById("btn-lock");
     const editToolbar = document.getElementById("edit-toolbar");
     const addItemBtn = document.getElementById("btn-add-item");
@@ -560,6 +591,17 @@
     const mediaUrlInput = document.getElementById("media-url");
     const mediaResetBtn = document.getElementById("media-reset");
     const mediaCancelBtn = document.getElementById("media-cancel");
+
+    let deferredInstallPrompt = null;
+
+    function isStandaloneMode() {
+      return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    }
+
+    function updateInstallButtonVisibility() {
+      if (!installBtn) return;
+      installBtn.style.display = isStandaloneMode() ? "none" : "inline-flex";
+    }
 
     function updateLangButton() {
       langBtn.textContent = voiceLang === "en" ? "Voz: EN" : "Voz: ES";
@@ -673,7 +715,7 @@
       ];
 
       boardEl.innerHTML = "";
-      backBtn.style.visibility = currentCategory === "root" ? "hidden" : "visible";
+      backBtn.style.display = currentCategory === "root" ? "none" : "inline-flex";
       editToolbar.classList.toggle("visible", editUnlocked);
 
       items.forEach(item => {
@@ -747,6 +789,35 @@
         boardEl.appendChild(card);
       });
     }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      updateInstallButtonVisibility();
+    });
+
+    installBtn?.addEventListener("click", async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (outcome === "accepted") {
+          updateInstallButtonVisibility();
+        }
+        return;
+      }
+
+      alert(
+        "Para instalar Mi Voz CAA:\n" +
+        "• Chrome / Edge (PC o Android): menú ⋮ → Instalar aplicación.\n" +
+        "• Safari (iPhone/iPad): Compartir → Añadir a pantalla de inicio."
+      );
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      updateInstallButtonVisibility();
+    });
 
     lockBtn.addEventListener("click", () => {
       if (!editUnlocked) {
@@ -903,6 +974,7 @@
 
     backBtn.addEventListener("click", () => {
       currentCategory = "root";
+      backBtn.style.display = "none";
       renderBoard();
     });
 
@@ -941,6 +1013,7 @@
     }
 
     updateLangButton();
+    updateInstallButtonVisibility();
     renderBoard();
 
     // Registro del Service Worker para PWA y modo offline
