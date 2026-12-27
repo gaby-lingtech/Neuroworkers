@@ -4,31 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mi Voz CAA</title>
-  <!-- Fuentes de Google para la versión online (con fallback local) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
   
   <style>
-    /* 1. VARIABLES DE TEMA (Sin saturación visual) */
     :root {
       --font-main: 'Lexend', sans-serif;
       --radius: 16px;
       --spacing: 16px;
     }
 
-    /* Modo Oscuro (Por defecto) */
     [data-theme="dark"] {
       --bg-color: #121212;
       --surface-color: #1E1E1E;
       --text-color: #E0E0E0;
       --muted-text: #B3B3B3;
       --border-color: #333333;
-      --accent-stop: #8C3B3B; /* Rojo apagado */
+      --accent-stop: #8C3B3B;
       --accent-stop-text: #FFFFFF;
+      --accent-edit: #3B5B6E;
     }
 
-    /* Modo Claro Suave */
     [data-theme="light"] {
       --bg-color: #F4F4F0;
       --surface-color: #FFFFFF;
@@ -37,9 +34,9 @@
       --border-color: #D1D1CB;
       --accent-stop: #C85A5A;
       --accent-stop-text: #FFFFFF;
+      --accent-edit: #4A6D82;
     }
 
-    /* Alto Contraste */
     [data-theme="contrast"] {
       --bg-color: #000000;
       --surface-color: #000000;
@@ -48,14 +45,13 @@
       --border-color: #FFFF00;
       --accent-stop: #FFFFFF;
       --accent-stop-text: #000000;
+      --accent-edit: #FFFF00;
     }
 
-    /* 2. VARIABLES DE TIPOGRAFÍA */
     [data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
     [data-font="atkinson"] { --font-main: 'Atkinson Hyperlegible', sans-serif; }
     [data-font="verdana"] { --font-main: Verdana, sans-serif; }
 
-    /* 3. ESTILOS GENERALES (Lectura fácil) */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -66,14 +62,13 @@
       background-color: var(--bg-color);
       color: var(--text-color);
       font-family: var(--font-main);
-      font-style: normal; /* Sin cursivas */
+      font-style: normal;
       line-height: 1.5;
       display: flex;
       flex-direction: column;
       min-height: 100vh;
     }
 
-    /* Barra superior */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -104,7 +99,28 @@
       max-width: 220px;
     }
 
-    /* Área principal: Cuadrícula de 4 a 6 botones */
+    .btn-small.active-edit {
+      border-color: var(--accent-edit);
+      outline: 2px solid var(--accent-edit);
+    }
+
+    .edit-toolbar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px var(--spacing);
+      background-color: var(--surface-color);
+      border-bottom: 2px solid var(--border-color);
+      max-width: 800px;
+      width: 100%;
+      margin: 12px auto 0;
+      border-radius: var(--radius);
+    }
+
+    .edit-toolbar.visible {
+      display: flex;
+    }
+
     main {
       flex: 1;
       padding: var(--spacing);
@@ -117,18 +133,25 @@
       align-content: start;
     }
 
-    /* Botones principales grandes */
+    .caa-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
     .caa-btn {
+      width: 100%;
+      height: 100%;
       background-color: var(--surface-color);
       color: var(--text-color);
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
-      padding: 24px 20px;
-      min-height: 136px;
+      padding: 20px;
+      min-height: 146px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      align-items: flex-start; /* Texto alineado a la izquierda */
+      align-items: flex-start;
       text-align: left;
       font-family: var(--font-main);
       cursor: pointer;
@@ -136,11 +159,19 @@
     }
 
     .caa-btn:active {
-      opacity: 0.7;
+      opacity: 0.75;
     }
 
     .caa-icon {
       font-size: 2rem;
+    }
+
+    .caa-img {
+      width: 76px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
     }
 
     .caa-label-es {
@@ -156,7 +187,61 @@
       display: block;
     }
 
-    /* Barra inferior fija (Detener audio) */
+    .btn-delete {
+      margin-top: 6px;
+      align-self: flex-end;
+      background-color: var(--accent-stop);
+      color: var(--accent-stop-text);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Modal simple para crear botón */
+    dialog {
+      margin: auto;
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border-color);
+      background-color: var(--surface-color);
+      color: var(--text-color);
+      font-family: var(--font-main);
+      max-width: 440px;
+      width: calc(100% - 32px);
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-main);
+      font-size: 1rem;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
     footer {
       position: sticky;
       bottom: 0;
@@ -188,6 +273,7 @@
   <header>
     <button id="btn-back" class="btn-small" style="visibility: hidden;">← Volver</button>
     <div class="controls">
+      <button id="btn-lock" class="btn-small" aria-label="Bloquear o desbloquear edición">🔒 Edición</button>
       <button id="btn-lang" class="btn-small" aria-label="Cambiar idioma de voz">Voz: ES</button>
       <select id="voice-select" class="btn-small" aria-label="Elegir voz">
         <option value="">Voz automática</option>
@@ -197,16 +283,64 @@
     </div>
   </header>
 
-  <main id="board">
-    <!-- Aquí se cargarán los botones con JavaScript -->
-  </main>
+  <section id="edit-toolbar" class="edit-toolbar" aria-label="Herramientas de edición">
+    <button id="btn-add-item" class="btn-small">+ Agregar botón aquí</button>
+    <button id="btn-export" class="btn-small">Exportar JSON</button>
+    <button id="btn-import" class="btn-small">Importar JSON</button>
+    <input id="import-file" type="file" accept="application/json" hidden>
+  </section>
+
+  <main id="board"></main>
 
   <footer>
     <button id="btn-stop">⏹ Detener voz</button>
   </footer>
-  
+
+  <dialog id="item-dialog">
+    <form id="item-form">
+      <h2 style="margin-bottom: 14px; font-size: 1.2rem;">Nuevo botón personalizado</h2>
+
+      <div class="form-group">
+        <label for="input-label-es">Etiqueta (Español)</label>
+        <input id="input-label-es" type="text" required placeholder="Ej. Café">
+      </div>
+
+      <div class="form-group">
+        <label for="input-label-en">Etiqueta (Inglés)</label>
+        <input id="input-label-en" type="text" required placeholder="Ej. Coffee">
+      </div>
+
+      <div class="form-group">
+        <label for="input-speak-es">Frase a leer (Español)</label>
+        <input id="input-speak-es" type="text" placeholder="Ej. Quiero un café.">
+      </div>
+
+      <div class="form-group">
+        <label for="input-speak-en">Frase a leer (Inglés)</label>
+        <input id="input-speak-en" type="text" placeholder="Ej. I want coffee.">
+      </div>
+
+      <div class="form-group">
+        <label for="input-icon">Emoji (si no subes foto)</label>
+        <input id="input-icon" type="text" value="⭐" maxlength="4">
+      </div>
+
+      <div class="form-group">
+        <label for="input-image">Foto o imagen (opcional)</label>
+        <input id="input-image" type="file" accept="image/*">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="btn-cancel-dialog" class="btn-small">Cancelar</button>
+        <button type="submit" class="btn-small">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
-    // 1. DATOS DEL TABLERO (Bilingüe ES / EN)
+    const STORAGE_KEY_CUSTOM = "caa_custom_items_v1";
+    const PIN_KEY = "caa_edit_pin_v1";
+
     const BOARD_DATA = {
       root: {
         title: "Inicio",
@@ -257,7 +391,6 @@
       }
     };
 
-    // 2. ESTADO Y PREFERENCIAS
     const THEMES = [
       { key: "dark", label: "Oscuro" },
       { key: "light", label: "Claro suave" },
@@ -273,6 +406,7 @@
     let currentCategory = "root";
     let themeIndex = 0;
     let fontIndex = 0;
+    let editUnlocked = false;
     let voiceLang = localStorage.getItem("caa_voice_lang") === "en" ? "en" : "es";
     let availableVoices = [];
     let selectedVoices = {
@@ -280,28 +414,47 @@
       en: localStorage.getItem("caa_voice_uri_en") || ""
     };
 
+    function loadCustomItems() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_CUSTOM) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveCustomItems(data) {
+      localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(data));
+    }
+
+    let customItemsByCat = loadCustomItems();
+
     const boardEl = document.getElementById("board");
     const backBtn = document.getElementById("btn-back");
+    const lockBtn = document.getElementById("btn-lock");
+    const editToolbar = document.getElementById("edit-toolbar");
+    const addItemBtn = document.getElementById("btn-add-item");
+    const exportBtn = document.getElementById("btn-export");
+    const importBtn = document.getElementById("btn-import");
+    const importFileInput = document.getElementById("import-file");
     const langBtn = document.getElementById("btn-lang");
     const fontBtn = document.getElementById("btn-font");
     const themeBtn = document.getElementById("btn-theme");
     const stopBtn = document.getElementById("btn-stop");
     const voiceSelect = document.getElementById("voice-select");
+    const itemDialog = document.getElementById("item-dialog");
+    const itemForm = document.getElementById("item-form");
+    const cancelDialogBtn = document.getElementById("btn-cancel-dialog");
 
     function updateLangButton() {
       langBtn.textContent = voiceLang === "en" ? "Voz: EN" : "Voz: ES";
       document.documentElement.lang = voiceLang === "en" ? "en" : "es";
     }
 
-    // 3. SÍNTESIS DE VOZ (Web Speech API bilingüe)
     function populateVoiceSelect() {
       if (!voiceSelect) return;
       const currentURI = selectedVoices[voiceLang] || "";
       voiceSelect.innerHTML = `<option value="">Voz automática (${voiceLang.toUpperCase()})</option>`;
-
-      const matchingVoices = availableVoices.filter(
-        v => v.lang && v.lang.toLowerCase().startsWith(voiceLang)
-      );
+      const matchingVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith(voiceLang));
       const listToShow = matchingVoices.length ? matchingVoices : availableVoices;
 
       listToShow.forEach(v => {
@@ -334,9 +487,7 @@
         : ["es-419", "es-mx", "es-us", "es-es", "es"];
 
       for (const prefix of preferred) {
-        const match = availableVoices.find(
-          v => v.lang && v.lang.toLowerCase().startsWith(prefix)
-        );
+        const match = availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith(prefix));
         if (match) return match;
       }
       return null;
@@ -344,8 +495,7 @@
 
     function speakText(textEs, textEn) {
       if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel(); // Evita colas largas o superposición
-
+      window.speechSynthesis.cancel();
       const text = voiceLang === "en" ? (textEn || textEs) : (textEs || textEn);
       const utterance = new SpeechSynthesisUtterance(text);
       const voice = pickVoiceForLang(voiceLang);
@@ -359,7 +509,6 @@
 
       utterance.rate = 0.9;
       utterance.pitch = 1;
-
       window.speechSynthesis.speak(utterance);
     }
 
@@ -369,19 +518,54 @@
       }
     }
 
-    // 4. RENDERIZADO DEL TABLERO
+    function compressImageToDataURL(file, maxSize = 240, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
     function renderBoard() {
-      const view = BOARD_DATA[currentCategory] || BOARD_DATA.root;
+      const baseView = BOARD_DATA[currentCategory] || BOARD_DATA.root;
+      const customList = customItemsByCat[currentCategory] || [];
+      const items = [
+        ...baseView.items.map((item, idx) => ({ ...item, _source: "base", _index: idx })),
+        ...customList.map((item, idx) => ({ ...item, _source: "custom", _index: idx }))
+      ];
+
       boardEl.innerHTML = "";
-
       backBtn.style.visibility = currentCategory === "root" ? "hidden" : "visible";
+      editToolbar.classList.toggle("visible", editUnlocked);
 
-      view.items.forEach(item => {
+      items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "caa-card";
+
         const btn = document.createElement("button");
         btn.className = "caa-btn";
         btn.type = "button";
+
+        const visual = item.imageData
+          ? `<img class="caa-img" src="${item.imageData}" alt="">`
+          : `<span class="caa-icon" aria-hidden="true">${item.icon || "⭐"}</span>`;
+
         btn.innerHTML = `
-          <span class="caa-icon" aria-hidden="true">${item.icon}</span>
+          ${visual}
           <span>
             <span class="caa-label-es">${item.labelEs}</span>
             <span class="caa-label-en">${item.labelEn}</span>
@@ -397,11 +581,119 @@
           }
         });
 
-        boardEl.appendChild(btn);
+        card.appendChild(btn);
+
+        if (editUnlocked && item._source === "custom") {
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-delete";
+          delBtn.type = "button";
+          delBtn.textContent = "Eliminar";
+          delBtn.addEventListener("click", () => {
+            customItemsByCat[currentCategory].splice(item._index, 1);
+            saveCustomItems(customItemsByCat);
+            renderBoard();
+          });
+          card.appendChild(delBtn);
+        }
+
+        boardEl.appendChild(card);
       });
     }
 
-    // 5. CONTROLES DE NAVEGACIÓN Y ACCESIBILIDAD
+    lockBtn.addEventListener("click", () => {
+      if (!editUnlocked) {
+        let savedPin = localStorage.getItem(PIN_KEY);
+        if (!savedPin) {
+          const newPin = prompt("Configura un PIN corto para proteger la edición (opcional, deja vacío para omitir):");
+          if (newPin && newPin.trim()) {
+            localStorage.setItem(PIN_KEY, newPin.trim());
+          }
+          editUnlocked = true;
+        } else {
+          const attempt = prompt("Ingresa el PIN de edición:");
+          if (attempt !== savedPin) {
+            alert("PIN incorrecto.");
+            return;
+          }
+          editUnlocked = true;
+        }
+      } else {
+        editUnlocked = false;
+      }
+
+      lockBtn.textContent = editUnlocked ? "🔓 Editando" : "🔒 Edición";
+      lockBtn.classList.toggle("active-edit", editUnlocked);
+      renderBoard();
+    });
+
+    addItemBtn.addEventListener("click", () => {
+      itemForm.reset();
+      document.getElementById("input-icon").value = "⭐";
+      itemDialog.showModal();
+    });
+
+    cancelDialogBtn.addEventListener("click", () => itemDialog.close());
+
+    itemForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const labelEs = document.getElementById("input-label-es").value.trim();
+      const labelEn = document.getElementById("input-label-en").value.trim();
+      const speakEs = document.getElementById("input-speak-es").value.trim() || labelEs;
+      const speakEn = document.getElementById("input-speak-en").value.trim() || labelEn;
+      const icon = document.getElementById("input-icon").value.trim() || "⭐";
+      const file = document.getElementById("input-image").files[0];
+
+      let imageData = "";
+      if (file) {
+        imageData = await compressImageToDataURL(file);
+      }
+
+      if (!customItemsByCat[currentCategory]) {
+        customItemsByCat[currentCategory] = [];
+      }
+
+      customItemsByCat[currentCategory].push({
+        labelEs,
+        labelEn,
+        speakEs,
+        speakEn,
+        icon,
+        imageData
+      });
+
+      saveCustomItems(customItemsByCat);
+      itemDialog.close();
+      renderBoard();
+    });
+
+    exportBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(customItemsByCat, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mi-voz-caa-botones.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importBtn.addEventListener("click", () => importFileInput.click());
+
+    importFileInput.addEventListener("change", async () => {
+      const file = importFileInput.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed && typeof parsed === "object") {
+          customItemsByCat = parsed;
+          saveCustomItems(customItemsByCat);
+          renderBoard();
+        }
+      } catch {
+        alert("El archivo JSON no es válido.");
+      }
+      importFileInput.value = "";
+    });
+
     backBtn.addEventListener("click", () => {
       currentCategory = "root";
       renderBoard();
@@ -436,7 +728,6 @@
 
     stopBtn.addEventListener("click", stopSpeech);
 
-    // Precarga de voces en algunos navegadores
     if ("speechSynthesis" in window) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
