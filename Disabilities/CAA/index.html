@@ -22,6 +22,7 @@
       --bg-color: #121212;
       --surface-color: #1E1E1E;
       --text-color: #E0E0E0;
+      --muted-text: #B3B3B3;
       --border-color: #333333;
       --accent-stop: #8C3B3B; /* Rojo apagado */
       --accent-stop-text: #FFFFFF;
@@ -32,6 +33,7 @@
       --bg-color: #F4F4F0;
       --surface-color: #FFFFFF;
       --text-color: #2C2C2C;
+      --muted-text: #595959;
       --border-color: #D1D1CB;
       --accent-stop: #C85A5A;
       --accent-stop-text: #FFFFFF;
@@ -42,6 +44,7 @@
       --bg-color: #000000;
       --surface-color: #000000;
       --text-color: #FFFF00;
+      --muted-text: #FFFF00;
       --border-color: #FFFF00;
       --accent-stop: #FFFFFF;
       --accent-stop-text: #000000;
@@ -121,17 +124,15 @@
       border: 2px solid var(--border-color);
       border-radius: var(--radius);
       padding: 24px 20px;
-      min-height: 130px;
+      min-height: 136px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: flex-start; /* Texto alineado a la izquierda */
       text-align: left;
       font-family: var(--font-main);
-      font-size: 1.25rem;
-      font-weight: 600;
       cursor: pointer;
-      gap: 12px;
+      gap: 10px;
     }
 
     .caa-btn:active {
@@ -140,6 +141,19 @@
 
     .caa-icon {
       font-size: 2rem;
+    }
+
+    .caa-label-es {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: block;
+    }
+
+    .caa-label-en {
+      font-size: 1rem;
+      font-weight: 400;
+      color: var(--muted-text);
+      display: block;
     }
 
     /* Barra inferior fija (Detener audio) */
@@ -174,6 +188,7 @@
   <header>
     <button id="btn-back" class="btn-small" style="visibility: hidden;">← Volver</button>
     <div class="controls">
+      <button id="btn-lang" class="btn-small" aria-label="Cambiar idioma de voz">Voz: ES</button>
       <select id="voice-select" class="btn-small" aria-label="Elegir voz">
         <option value="">Voz automática</option>
       </select>
@@ -191,51 +206,53 @@
   </footer>
   
   <script>
-    // 1. DATOS DEL TABLERO (Etapa 1)
+    // 1. DATOS DEL TABLERO (Bilingüe ES / EN)
     const BOARD_DATA = {
       root: {
         title: "Inicio",
         items: [
-          { id: "urgente", label: "Urgente / Regulación", icon: "🛑", type: "category" },
-          { id: "fisicas", label: "Necesidades físicas", icon: "💧", type: "category" },
-          { id: "emociones", label: "Emociones", icon: "💛", type: "category" },
-          { id: "social", label: "Social", icon: "💬", type: "category" }
+          { id: "urgente", labelEs: "Urgente / Regulación", labelEn: "Urgent / Regulation", icon: "🛑", type: "category" },
+          { id: "fisicas", labelEs: "Necesidades físicas", labelEn: "Physical needs", icon: "💧", type: "category" },
+          { id: "emociones", labelEs: "Emociones", labelEn: "Emotions", icon: "💛", type: "category" },
+          { id: "social", labelEs: "Social", labelEn: "Social", icon: "💬", type: "category" }
         ]
       },
       urgente: {
         title: "Urgente / Regulación",
         items: [
-          { label: "Necesito pausa", icon: "⏸️", speak: "Necesito una pausa ahora." },
-          { label: "Mucho ruido", icon: "🔇", speak: "Hay demasiado ruido, necesito bajar el estímulo." },
-          { label: "Estoy saturado", icon: "🧠", speak: "Me siento saturado y necesito calma." },
-          { label: "Ayuda ahora", icon: "🆘", speak: "Necesito ayuda ahora." }
+          { labelEs: "Necesito pausa", labelEn: "Need a break", icon: "⏸️", speakEs: "Necesito una pausa ahora.", speakEn: "I need a break right now." },
+          { labelEs: "Mucho ruido", labelEn: "Too noisy", icon: "🔇", speakEs: "Hay demasiado ruido, necesito bajar el estímulo.", speakEn: "It is too noisy, I need less stimulation." },
+          { labelEs: "Estoy saturado", labelEn: "Overwhelmed", icon: "🧠", speakEs: "Me siento saturado y necesito calma.", speakEn: "I feel overwhelmed and need calm." },
+          { labelEs: "Ayuda ahora", labelEn: "Help now", icon: "🆘", speakEs: "Necesito ayuda ahora.", speakEn: "I need help now." }
         ]
       },
       fisicas: {
         title: "Necesidades físicas",
         items: [
-          { label: "Agua", icon: "💧", speak: "Quiero agua." },
-          { label: "Comida", icon: "🍽️", speak: "Tengo hambre." },
-          { label: "Baño", icon: "🚻", speak: "Necesito ir al baño." },
-          { label: "Descanso", icon: "🛋️", speak: "Necesito descansar." }
+          { labelEs: "Agua", labelEn: "Water", icon: "💧", speakEs: "Quiero agua.", speakEn: "I want water." },
+          { labelEs: "Comida", labelEn: "Food", icon: "🍽️", speakEs: "Tengo hambre.", speakEn: "I am hungry." },
+          { labelEs: "Baño", labelEn: "Bathroom", icon: "🚻", speakEs: "Necesito ir al baño.", speakEn: "I need to use the bathroom." },
+          { labelEs: "Descanso", labelEn: "Rest", icon: "🛋️", speakEs: "Necesito descansar.", speakEn: "I need to rest." }
         ]
       },
       emociones: {
         title: "Emociones",
         items: [
-          { label: "Tranquilo", icon: "🌿", speak: "Estoy tranquilo." },
-          { label: "Incómodo", icon: "😕", speak: "Me siento incómodo." },
-          { label: "Ansioso", icon: "💓", speak: "Me siento ansioso." },
-          { label: "Contento", icon: "☀️", speak: "Estoy contento." }
+          { labelEs: "Tranquilo", labelEn: "Calm", icon: "🌿", speakEs: "Estoy tranquilo.", speakEn: "I am calm." },
+          { labelEs: "Incómodo", labelEn: "Uncomfortable", icon: "😕", speakEs: "Me siento incómodo.", speakEn: "I feel uncomfortable." },
+          { labelEs: "Ansioso", labelEn: "Anxious", icon: "💓", speakEs: "Me siento ansioso.", speakEn: "I feel anxious." },
+          { labelEs: "Feliz", labelEn: "Happy", icon: "☀️", speakEs: "Estoy feliz.", speakEn: "I am happy." },
+          { labelEs: "Triste", labelEn: "Sad", icon: "😢", speakEs: "Estoy triste.", speakEn: "I am sad." },
+          { labelEs: "Molesto", labelEn: "Annoyed", icon: "😠", speakEs: "Estoy molesto.", speakEn: "I am annoyed." }
         ]
       },
       social: {
         title: "Social",
         items: [
-          { label: "Sí", icon: "✅", speak: "Sí." },
-          { label: "No", icon: "❌", speak: "No." },
-          { label: "Espera", icon: "⏳", speak: "Espera un momento, por favor." },
-          { label: "No entiendo", icon: "❓", speak: "No entiendo, ¿puedes explicarlo más simple?" }
+          { labelEs: "Sí", labelEn: "Yes", icon: "✅", speakEs: "Sí.", speakEn: "Yes." },
+          { labelEs: "No", labelEn: "No", icon: "❌", speakEs: "No.", speakEn: "No." },
+          { labelEs: "Espera", labelEn: "Wait", icon: "⏳", speakEs: "Espera un momento, por favor.", speakEn: "Wait a moment, please." },
+          { labelEs: "No entiendo", labelEn: "Don't understand", icon: "❓", speakEs: "No entiendo, ¿puedes explicarlo más simple?", speakEn: "I don't understand, can you explain it simply?" }
         ]
       }
     };
@@ -256,27 +273,42 @@
     let currentCategory = "root";
     let themeIndex = 0;
     let fontIndex = 0;
+    let voiceLang = localStorage.getItem("caa_voice_lang") === "en" ? "en" : "es";
     let availableVoices = [];
-    let selectedVoiceURI = localStorage.getItem("caa_voice_uri") || "";
+    let selectedVoices = {
+      es: localStorage.getItem("caa_voice_uri_es") || "",
+      en: localStorage.getItem("caa_voice_uri_en") || ""
+    };
 
     const boardEl = document.getElementById("board");
     const backBtn = document.getElementById("btn-back");
+    const langBtn = document.getElementById("btn-lang");
     const fontBtn = document.getElementById("btn-font");
     const themeBtn = document.getElementById("btn-theme");
     const stopBtn = document.getElementById("btn-stop");
     const voiceSelect = document.getElementById("voice-select");
 
-    // 3. SÍNTESIS DE VOZ (Web Speech API)
+    function updateLangButton() {
+      langBtn.textContent = voiceLang === "en" ? "Voz: EN" : "Voz: ES";
+      document.documentElement.lang = voiceLang === "en" ? "en" : "es";
+    }
+
+    // 3. SÍNTESIS DE VOZ (Web Speech API bilingüe)
     function populateVoiceSelect() {
       if (!voiceSelect) return;
-      const current = selectedVoiceURI;
-      voiceSelect.innerHTML = '<option value="">Voz automática</option>';
+      const currentURI = selectedVoices[voiceLang] || "";
+      voiceSelect.innerHTML = `<option value="">Voz automática (${voiceLang.toUpperCase()})</option>`;
 
-      availableVoices.forEach(v => {
+      const matchingVoices = availableVoices.filter(
+        v => v.lang && v.lang.toLowerCase().startsWith(voiceLang)
+      );
+      const listToShow = matchingVoices.length ? matchingVoices : availableVoices;
+
+      listToShow.forEach(v => {
         const opt = document.createElement("option");
         opt.value = v.voiceURI;
         opt.textContent = `${v.name} (${v.lang})`;
-        if (v.voiceURI === current) opt.selected = true;
+        if (v.voiceURI === currentURI) opt.selected = true;
         voiceSelect.appendChild(opt);
       });
     }
@@ -287,17 +319,21 @@
       populateVoiceSelect();
     }
 
-    function pickSpanishVoice() {
+    function pickVoiceForLang(lang) {
       if (!availableVoices.length) loadVoices();
       if (!availableVoices.length) return null;
 
-      if (selectedVoiceURI) {
-        const saved = availableVoices.find(v => v.voiceURI === selectedVoiceURI);
+      const savedURI = selectedVoices[lang];
+      if (savedURI) {
+        const saved = availableVoices.find(v => v.voiceURI === savedURI);
         if (saved) return saved;
       }
 
-      const preferredLangs = ["es-419", "es-mx", "es-us", "es-es", "es"];
-      for (const prefix of preferredLangs) {
+      const preferred = lang === "en"
+        ? ["en-us", "en-gb", "en-au", "en"]
+        : ["es-419", "es-mx", "es-us", "es-es", "es"];
+
+      for (const prefix of preferred) {
         const match = availableVoices.find(
           v => v.lang && v.lang.toLowerCase().startsWith(prefix)
         );
@@ -306,21 +342,22 @@
       return null;
     }
 
-    function speakText(text) {
+    function speakText(textEs, textEn) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel(); // Evita colas largas o superposición
 
+      const text = voiceLang === "en" ? (textEn || textEs) : (textEs || textEn);
       const utterance = new SpeechSynthesisUtterance(text);
-      const voice = pickSpanishVoice();
+      const voice = pickVoiceForLang(voiceLang);
 
       if (voice) {
         utterance.voice = voice;
         utterance.lang = voice.lang;
       } else {
-        utterance.lang = "es-419";
+        utterance.lang = voiceLang === "en" ? "en-US" : "es-419";
       }
 
-      utterance.rate = 0.9; // Ligeramente pausado para mayor claridad
+      utterance.rate = 0.9;
       utterance.pitch = 1;
 
       window.speechSynthesis.speak(utterance);
@@ -343,14 +380,20 @@
         const btn = document.createElement("button");
         btn.className = "caa-btn";
         btn.type = "button";
-        btn.innerHTML = `<span class="caa-icon" aria-hidden="true">${item.icon}</span><span>${item.label}</span>`;
+        btn.innerHTML = `
+          <span class="caa-icon" aria-hidden="true">${item.icon}</span>
+          <span>
+            <span class="caa-label-es">${item.labelEs}</span>
+            <span class="caa-label-en">${item.labelEn}</span>
+          </span>
+        `;
 
         btn.addEventListener("click", () => {
           if (item.type === "category") {
             currentCategory = item.id;
             renderBoard();
           } else {
-            speakText(item.speak || item.label);
+            speakText(item.speakEs || item.labelEs, item.speakEn || item.labelEn);
           }
         });
 
@@ -364,10 +407,17 @@
       renderBoard();
     });
 
+    langBtn.addEventListener("click", () => {
+      voiceLang = voiceLang === "es" ? "en" : "es";
+      localStorage.setItem("caa_voice_lang", voiceLang);
+      updateLangButton();
+      populateVoiceSelect();
+    });
+
     voiceSelect?.addEventListener("change", () => {
-      selectedVoiceURI = voiceSelect.value;
-      localStorage.setItem("caa_voice_uri", selectedVoiceURI);
-      speakText("Prueba de voz.");
+      selectedVoices[voiceLang] = voiceSelect.value;
+      localStorage.setItem(`caa_voice_uri_${voiceLang}`, voiceSelect.value);
+      speakText("Prueba de voz.", "Voice test.");
     });
 
     fontBtn.addEventListener("click", () => {
@@ -392,6 +442,7 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
+    updateLangButton();
     renderBoard();
   </script>
 </body>
