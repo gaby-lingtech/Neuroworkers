@@ -73,6 +73,7 @@
     /* Barra superior */
     header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       padding: var(--spacing);
@@ -83,10 +84,12 @@
 
     .controls {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
+      align-items: center;
     }
 
-    button.btn-small {
+    .btn-small {
       background-color: var(--bg-color);
       color: var(--text-color);
       border: 2px solid var(--border-color);
@@ -95,6 +98,7 @@
       font-family: var(--font-main);
       font-size: 0.9rem;
       cursor: pointer;
+      max-width: 220px;
     }
 
     /* Área principal: Cuadrícula de 4 a 6 botones */
@@ -170,6 +174,9 @@
   <header>
     <button id="btn-back" class="btn-small" style="visibility: hidden;">← Volver</button>
     <div class="controls">
+      <select id="voice-select" class="btn-small" aria-label="Elegir voz">
+        <option value="">Voz automática</option>
+      </select>
       <button id="btn-font" class="btn-small" aria-label="Cambiar tipo de letra">Aa: Lexend</button>
       <button id="btn-theme" class="btn-small" aria-label="Cambiar tema de color">Tema: Oscuro</button>
     </div>
@@ -257,11 +264,27 @@
     const fontBtn = document.getElementById("btn-font");
     const themeBtn = document.getElementById("btn-theme");
     const stopBtn = document.getElementById("btn-stop");
+    const voiceSelect = document.getElementById("voice-select");
 
     // 3. SÍNTESIS DE VOZ (Web Speech API)
+    function populateVoiceSelect() {
+      if (!voiceSelect) return;
+      const current = selectedVoiceURI;
+      voiceSelect.innerHTML = '<option value="">Voz automática</option>';
+
+      availableVoices.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.voiceURI === current) opt.selected = true;
+        voiceSelect.appendChild(opt);
+      });
+    }
+
     function loadVoices() {
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices();
+      populateVoiceSelect();
     }
 
     function pickSpanishVoice() {
@@ -339,6 +362,12 @@
     backBtn.addEventListener("click", () => {
       currentCategory = "root";
       renderBoard();
+    });
+
+    voiceSelect?.addEventListener("change", () => {
+      selectedVoiceURI = voiceSelect.value;
+      localStorage.setItem("caa_voice_uri", selectedVoiceURI);
+      speakText("Prueba de voz.");
     });
 
     fontBtn.addEventListener("click", () => {
