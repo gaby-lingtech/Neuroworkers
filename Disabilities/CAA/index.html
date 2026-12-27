@@ -183,7 +183,7 @@
     <button id="btn-stop">⏹ Detener voz</button>
   </footer>
   
-<script>
+  <script>
     // 1. DATOS DEL TABLERO (Etapa 1)
     const BOARD_DATA = {
       root: {
@@ -249,6 +249,8 @@
     let currentCategory = "root";
     let themeIndex = 0;
     let fontIndex = 0;
+    let availableVoices = [];
+    let selectedVoiceURI = localStorage.getItem("caa_voice_uri") || "";
 
     const boardEl = document.getElementById("board");
     const backBtn = document.getElementById("btn-back");
@@ -257,17 +259,46 @@
     const stopBtn = document.getElementById("btn-stop");
 
     // 3. SÍNTESIS DE VOZ (Web Speech API)
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices();
+    }
+
+    function pickSpanishVoice() {
+      if (!availableVoices.length) loadVoices();
+      if (!availableVoices.length) return null;
+
+      if (selectedVoiceURI) {
+        const saved = availableVoices.find(v => v.voiceURI === selectedVoiceURI);
+        if (saved) return saved;
+      }
+
+      const preferredLangs = ["es-419", "es-mx", "es-us", "es-es", "es"];
+      for (const prefix of preferredLangs) {
+        const match = availableVoices.find(
+          v => v.lang && v.lang.toLowerCase().startsWith(prefix)
+        );
+        if (match) return match;
+      }
+      return null;
+    }
+
     function speakText(text) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel(); // Evita colas largas o superposición
 
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = "es-ES";
-      utterance.rate = 0.95; // Ligeramente pausado para mayor claridad
+      const voice = pickSpanishVoice();
 
-      const voices = window.speechSynthesis.getVoices();
-      const spanishVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
-      if (spanishVoice) utterance.voice = spanishVoice;
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = "es-419";
+      }
+
+      utterance.rate = 0.9; // Ligeramente pausado para mayor claridad
+      utterance.pitch = 1;
 
       window.speechSynthesis.speak(utterance);
     }
@@ -304,7 +335,12 @@
       });
     }
 
-    // 5. CONTROLES DE ACCESIBILIDAD
+    // 5. CONTROLES DE NAVEGACIÓN Y ACCESIBILIDAD
+    backBtn.addEventListener("click", () => {
+      currentCategory = "root";
+      renderBoard();
+    });
+
     fontBtn.addEventListener("click", () => {
       fontIndex = (fontIndex + 1) % FONTS.length;
       const font = FONTS[fontIndex];
@@ -323,13 +359,11 @@
 
     // Precarga de voces en algunos navegadores
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
     renderBoard();
-  </script>
-  <script>
-    // En el siguiente paso agregaremos la lógica aquí
   </script>
 </body>
 </html>
