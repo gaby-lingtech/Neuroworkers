@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  
+
   <style>
     :root {
       --font-main: 'Lexend', sans-serif;
@@ -229,9 +229,14 @@
       display: block;
     }
 
-    .btn-delete {
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
       margin-top: 8px;
-      align-self: flex-end;
+    }
+
+    .btn-delete {
       background-color: var(--accent-stop);
       color: var(--accent-stop-text);
       border: 2px solid var(--border-color);
@@ -244,7 +249,7 @@
       cursor: pointer;
     }
 
-    /* Modal para crear botón */
+    /* Modales */
     dialog {
       margin: auto;
       padding: 24px;
@@ -282,6 +287,7 @@
 
     .dialog-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
       margin-top: 16px;
@@ -394,9 +400,36 @@
     </form>
   </dialog>
 
+  <dialog id="media-dialog">
+    <form id="media-form">
+      <h2 id="media-dialog-title" style="margin-bottom: 14px; font-size: 1.2rem;">Cambiar imagen</h2>
+
+      <div class="form-group">
+        <label for="media-file">Subir foto o pictograma (se comprime a 240 px)</label>
+        <input id="media-file" type="file" accept="image/*">
+      </div>
+
+      <div class="form-group">
+        <label for="media-url">O ruta local en el repo (ej. ./pictos/agua.png)</label>
+        <input id="media-url" type="text" placeholder="./pictos/agua.png">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="media-reset" class="btn-small">Restaurar base</button>
+        <button type="button" id="media-cancel" class="btn-small">Cancelar</button>
+        <button type="submit" class="btn-small">Aplicar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     const STORAGE_KEY_CUSTOM = "caa_custom_items_v1";
+    const STORAGE_KEY_OVERRIDES = "caa_overrides_v1";
     const PIN_KEY = "caa_edit_pin_v1";
+
+    function getItemKey(categoryId, item) {
+      return `${categoryId}:${item.id || item.labelEs}`;
+    }
 
     const BOARD_DATA = {
       root: {
@@ -485,7 +518,21 @@
       localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(data));
     }
 
+    function loadOverrides() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_OVERRIDES) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveOverrides(data) {
+      localStorage.setItem(STORAGE_KEY_OVERRIDES, JSON.stringify(data));
+    }
+
     let customItemsByCat = loadCustomItems();
+    let itemOverrides = loadOverrides();
+    let editingTarget = null;
 
     const boardEl = document.getElementById("board");
     const backBtn = document.getElementById("btn-back");
@@ -500,9 +547,18 @@
     const themeBtn = document.getElementById("btn-theme");
     const stopBtn = document.getElementById("btn-stop");
     const voiceSelect = document.getElementById("voice-select");
+
     const itemDialog = document.getElementById("item-dialog");
     const itemForm = document.getElementById("item-form");
     const cancelDialogBtn = document.getElementById("btn-cancel-dialog");
+
+    const mediaDialog = document.getElementById("media-dialog");
+    const mediaForm = document.getElementById("media-form");
+    const mediaTitle = document.getElementById("media-dialog-title");
+    const mediaFileInput = document.getElementById("media-file");
+    const mediaUrlInput = document.getElementById("media-url");
+    const mediaResetBtn = document.getElementById("media-reset");
+    const mediaCancelBtn = document.getElementById("media-cancel");
 
     function updateLangButton() {
       langBtn.textContent = voiceLang === "en" ? "Voz: EN" : "Voz: ES";
@@ -599,6 +655,14 @@
       });
     }
 
+    function openImageEditor(categoryId, key, item, override, isCustom, index) {
+      editingTarget = { categoryId, key, item, isCustom, index };
+      mediaTitle.textContent = `Imagen: ${item.labelEs}`;
+      mediaFileInput.value = "";
+      mediaUrlInput.value = override.imageUrl || item.imageUrl || "";
+      mediaDialog.showModal();
+    }
+
     function renderBoard() {
       const baseView = BOARD_DATA[currentCategory] || BOARD_DATA.root;
       const customList = customItemsByCat[currentCategory] || [];
@@ -612,6 +676,11 @@
       editToolbar.classList.toggle("visible", editUnlocked);
 
       items.forEach(item => {
+        const itemKey = getItemKey(currentCategory, item);
+        const override = itemOverrides[itemKey] || {};
+        const effectiveImage = override.imageData || override.imageUrl || item.imageData || item.imageUrl || "";
+        const effectiveIcon = override.icon || item.icon || "⭐";
+
         const card = document.createElement("div");
         card.className = "caa-card";
 
@@ -620,9 +689,9 @@
         btn.type = "button";
         if (item.id) btn.dataset.category = item.id;
 
-        const visual = item.imageData
-          ? `<img class="caa-img" src="${item.imageData}" alt="">`
-          : `<span class="caa-icon" aria-hidden="true">${item.icon || "⭐"}</span>`;
+        const visual = effectiveImage
+          ? `<img class="caa-img" src="${effectiveImage}" alt="">`
+          : `<span class="caa-icon" aria-hidden="true">${effectiveIcon}</span>`;
 
         btn.innerHTML = `
           ${visual}
@@ -643,17 +712,35 @@
 
         card.appendChild(btn);
 
-        if (editUnlocked && item._source === "custom") {
-          const delBtn = document.createElement("button");
-          delBtn.className = "btn-delete";
-          delBtn.type = "button";
-          delBtn.textContent = "Eliminar";
-          delBtn.addEventListener("click", () => {
-            customItemsByCat[currentCategory].splice(item._index, 1);
-            saveCustomItems(customItemsByCat);
-            renderBoard();
-          });
-          card.appendChild(delBtn);
+        if (editUnlocked) {
+          const actionsRow = document.createElement("div");
+          actionsRow.className = "card-actions";
+
+          const imgBtn = document.createElement("button");
+          imgBtn.className = "btn-small";
+          imgBtn.type = "button";
+          imgBtn.textContent = "Imagen";
+          imgBtn.addEventListener("click", () =>
+            openImageEditor(currentCategory, itemKey, item, override, item._source === "custom", item._index)
+          );
+          actionsRow.appendChild(imgBtn);
+
+          if (item._source === "custom") {
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn-delete";
+            delBtn.type = "button";
+            delBtn.textContent = "Eliminar";
+            delBtn.addEventListener("click", () => {
+              customItemsByCat[currentCategory].splice(item._index, 1);
+              delete itemOverrides[itemKey];
+              saveCustomItems(customItemsByCat);
+              saveOverrides(itemOverrides);
+              renderBoard();
+            });
+            actionsRow.appendChild(delBtn);
+          }
+
+          card.appendChild(actionsRow);
         }
 
         boardEl.appendChild(card);
@@ -662,7 +749,7 @@
 
     lockBtn.addEventListener("click", () => {
       if (!editUnlocked) {
-        let savedPin = localStorage.getItem(PIN_KEY);
+        const savedPin = localStorage.getItem(PIN_KEY);
         if (!savedPin) {
           const newPin = prompt("Configura un PIN corto para proteger la edición (opcional, deja vacío para omitir):");
           if (newPin && newPin.trim()) {
@@ -718,7 +805,8 @@
         speakEs,
         speakEn,
         icon,
-        imageData
+        imageData,
+        imageUrl: ""
       });
 
       saveCustomItems(customItemsByCat);
@@ -726,12 +814,63 @@
       renderBoard();
     });
 
+    mediaCancelBtn.addEventListener("click", () => mediaDialog.close());
+
+    mediaResetBtn.addEventListener("click", () => {
+      if (!editingTarget) return;
+      delete itemOverrides[editingTarget.key];
+      saveOverrides(itemOverrides);
+
+      if (editingTarget.isCustom && customItemsByCat[editingTarget.categoryId]?.[editingTarget.index]) {
+        customItemsByCat[editingTarget.categoryId][editingTarget.index].imageData = "";
+        customItemsByCat[editingTarget.categoryId][editingTarget.index].imageUrl = "";
+        saveCustomItems(customItemsByCat);
+      }
+
+      mediaDialog.close();
+      renderBoard();
+    });
+
+    mediaForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingTarget) return;
+
+      const file = mediaFileInput.files[0];
+      const urlVal = mediaUrlInput.value.trim();
+      let imageData = "";
+
+      if (file) {
+        imageData = await compressImageToDataURL(file);
+      }
+
+      if (editingTarget.isCustom && customItemsByCat[editingTarget.categoryId]?.[editingTarget.index]) {
+        const targetItem = customItemsByCat[editingTarget.categoryId][editingTarget.index];
+        targetItem.imageData = imageData || "";
+        targetItem.imageUrl = imageData ? "" : urlVal;
+        saveCustomItems(customItemsByCat);
+      } else {
+        itemOverrides[editingTarget.key] = {
+          imageData: imageData || "",
+          imageUrl: imageData ? "" : urlVal
+        };
+        saveOverrides(itemOverrides);
+      }
+
+      mediaDialog.close();
+      renderBoard();
+    });
+
     exportBtn.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(customItemsByCat, null, 2)], { type: "application/json" });
+      const payload = {
+        version: 2,
+        items: customItemsByCat,
+        overrides: itemOverrides
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "mi-voz-caa-botones.json";
+      a.download = "mi-voz-caa-tablero.json";
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -744,8 +883,15 @@
       try {
         const parsed = JSON.parse(await file.text());
         if (parsed && typeof parsed === "object") {
-          customItemsByCat = parsed;
+          if (parsed.items && typeof parsed.items === "object") {
+            customItemsByCat = parsed.items;
+            itemOverrides = (parsed.overrides && typeof parsed.overrides === "object") ? parsed.overrides : {};
+          } else {
+            customItemsByCat = parsed;
+            itemOverrides = {};
+          }
           saveCustomItems(customItemsByCat);
+          saveOverrides(itemOverrides);
           renderBoard();
         }
       } catch {
@@ -795,6 +941,7 @@
 
     updateLangButton();
     renderBoard();
+
     // Registro del Service Worker para PWA y modo offline
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
