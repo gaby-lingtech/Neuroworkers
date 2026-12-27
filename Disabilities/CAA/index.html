@@ -81,6 +81,10 @@
       padding: 0;
     }
 
+    html, body {
+      overflow-x: hidden;
+    }
+
     body {
       background-color: var(--bg-color);
       color: var(--text-color);
@@ -350,6 +354,39 @@
       font-weight: 700;
       cursor: pointer;
       text-align: center;
+    }
+
+    /* En móviles: encabezado compacto y controles en cuadrícula limpia */
+    @media (max-width: 600px) {
+      .header-inner {
+        padding: 12px 16px 14px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        justify-content: stretch;
+      }
+
+      .controls .btn-small,
+      .controls select {
+        max-width: none;
+        width: 100%;
+        justify-content: center;
+      }
+
+      main {
+        padding: 12px 16px 16px 12px;
+        gap: 12px;
+      }
+
+      footer {
+        padding: 12px 16px 14px 12px;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
