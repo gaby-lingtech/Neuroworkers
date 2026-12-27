@@ -1,0 +1,26 @@
+{
+  "name": "Mi Voz CAA — Neuroworkers",
+  "short_name": "Mi Voz CAA",
+  "description": "Tablero de Comunicación Aumentativa y Alternativa (CAA) bilingüe (ES/EN), accesible y de baja carga sensorial.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FFF8EB",
+  "theme_color": "#7A004B",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
