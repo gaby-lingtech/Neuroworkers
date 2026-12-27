@@ -97,15 +97,21 @@
       outline-offset: 2px;
     }
 
-    /* Barra superior */
+    /* Barra superior alineada con el tablero */
     header {
+      width: 100%;
+      border-bottom: 2px solid var(--border-color);
+      background-color: var(--surface-color);
+    }
+
+    .header-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 14px 20px 14px 16px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      padding: 14px 24px;
-      border-bottom: 2px solid var(--border-color);
-      background-color: var(--surface-color);
       gap: 12px;
     }
 
@@ -127,14 +133,13 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 4px;
     }
 
     .controls select {
-      max-width: 150px;
+      max-width: 125px;
     }
 
     .btn-small {
@@ -361,19 +366,21 @@
 <body>
 
   <header>
-    <div class="header-left">
-      <button id="btn-back" class="btn-small" style="display: none;">← Volver</button>
-      <h1 class="app-title">Mi Voz CAA</h1>
-    </div>
-    <div class="controls">
-      <button id="btn-install" class="btn-small" aria-label="Instalar aplicación">⬇ Instalar</button>
-      <button id="btn-lock" class="btn-small" aria-label="Bloquear o desbloquear edición">🔒 Edición</button>
-      <button id="btn-lang" class="btn-small" aria-label="Cambiar idioma de voz">Voz: ES</button>
-      <select id="voice-select" class="btn-small" aria-label="Elegir voz">
-        <option value="">Voz automática</option>
-      </select>
-      <button id="btn-font" class="btn-small" aria-label="Cambiar tipo de letra">Aa: Lexend</button>
-      <button id="btn-theme" class="btn-small" aria-label="Cambiar tema de color">Tema: Claro</button>
+    <div class="header-inner">
+      <div class="header-left">
+        <button id="btn-back" class="btn-small" style="display: none;">← Volver</button>
+        <h1 class="app-title">Mi Voz CAA</h1>
+      </div>
+      <div class="controls">
+        <button id="btn-install" class="btn-small" aria-label="Instalar aplicación">⬇ Instalar</button>
+        <button id="btn-lock" class="btn-small" aria-label="Bloquear o desbloquear edición">🔒 Edición</button>
+        <button id="btn-lang" class="btn-small" aria-label="Cambiar idioma de voz">Voz: ES</button>
+        <select id="voice-select" class="btn-small" aria-label="Elegir voz">
+          <option value="">Voz automática</option>
+        </select>
+        <button id="btn-font" class="btn-small" aria-label="Cambiar tipo de letra">Aa: Lexend</button>
+        <button id="btn-theme" class="btn-small" aria-label="Cambiar tema de color">Tema: Claro</button>
+      </div>
     </div>
   </header>
 
