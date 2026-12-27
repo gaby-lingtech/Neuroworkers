@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-font="lexend">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Voz CAA</title>
+  <!-- Fuentes de Google para la versión online (con fallback local) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+  
+  <style>
+    /* 1. VARIABLES DE TEMA (Sin saturación visual) */
+    :root {
+      --font-main: 'Lexend', sans-serif;
+      --radius: 16px;
+      --spacing: 16px;
+    }
+
+    /* Modo Oscuro (Por defecto) */
+    [data-theme="dark"] {
+      --bg-color: #121212;
+      --surface-color: #1E1E1E;
+      --text-color: #E0E0E0;
+      --border-color: #333333;
+      --accent-stop: #8C3B3B; /* Rojo apagado */
+      --accent-stop-text: #FFFFFF;
+    }
+
+    /* Modo Claro Suave */
+    [data-theme="light"] {
+      --bg-color: #F4F4F0;
+      --surface-color: #FFFFFF;
+      --text-color: #2C2C2C;
+      --border-color: #D1D1CB;
+      --accent-stop: #C85A5A;
+      --accent-stop-text: #FFFFFF;
+    }
+
+    /* Alto Contraste */
+    [data-theme="contrast"] {
+      --bg-color: #000000;
+      --surface-color: #000000;
+      --text-color: #FFFF00;
+      --border-color: #FFFF00;
+      --accent-stop: #FFFFFF;
+      --accent-stop-text: #000000;
+    }
+
+    /* 2. VARIABLES DE TIPOGRAFÍA */
+    [data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
+    [data-font="atkinson"] { --font-main: 'Atkinson Hyperlegible', sans-serif; }
+    [data-font="verdana"] { --font-main: Verdana, sans-serif; }
+
+    /* 3. ESTILOS GENERALES (Lectura fácil) */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: var(--font-main);
+      font-style: normal; /* Sin cursivas */
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Barra superior */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--spacing);
+      border-bottom: 2px solid var(--border-color);
+      background-color: var(--surface-color);
+      gap: 8px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button.btn-small {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Área principal: Cuadrícula de 4 a 6 botones */
+    main {
+      flex: 1;
+      padding: var(--spacing);
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--spacing);
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+      align-content: start;
+    }
+
+    /* Botones principales grandes */
+    .caa-btn {
+      background-color: var(--surface-color);
+      color: var(--text-color);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      min-height: 130px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start; /* Texto alineado a la izquierda */
+      text-align: left;
+      font-family: var(--font-main);
+      font-size: 1.25rem;
+      font-weight: 600;
+      cursor: pointer;
+      gap: 12px;
+    }
+
+    .caa-btn:active {
+      opacity: 0.7;
+    }
+
+    .caa-icon {
+      font-size: 2rem;
+    }
+
+    /* Barra inferior fija (Detener audio) */
+    footer {
+      position: sticky;
+      bottom: 0;
+      padding: var(--spacing);
+      background-color: var(--bg-color);
+      border-top: 2px solid var(--border-color);
+      display: flex;
+      justify-content: center;
+    }
+
+    #btn-stop {
+      width: 100%;
+      max-width: 800px;
+      background-color: var(--accent-stop);
+      color: var(--accent-stop-text);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 18px;
+      font-family: var(--font-main);
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <button id="btn-back" class="btn-small" style="visibility: hidden;">← Volver</button>
+    <div class="controls">
+      <button id="btn-font" class="btn-small" aria-label="Cambiar tipo de letra">Aa: Lexend</button>
+      <button id="btn-theme" class="btn-small" aria-label="Cambiar tema de color">Tema: Oscuro</button>
+    </div>
+  </header>
+
+  <main id="board">
+    <!-- Aquí se cargarán los botones con JavaScript -->
+  </main>
+
+  <footer>
+    <button id="btn-stop">⏹ Detener voz</button>
+  </footer>
+
+  <script>
+    // En el siguiente paso agregaremos la lógica aquí
+  </script>
+</body>
+</html>
