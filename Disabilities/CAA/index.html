@@ -182,7 +182,152 @@
   <footer>
     <button id="btn-stop">⏹ Detener voz</button>
   </footer>
+  
+<script>
+    // 1. DATOS DEL TABLERO (Etapa 1)
+    const BOARD_DATA = {
+      root: {
+        title: "Inicio",
+        items: [
+          { id: "urgente", label: "Urgente / Regulación", icon: "🛑", type: "category" },
+          { id: "fisicas", label: "Necesidades físicas", icon: "💧", type: "category" },
+          { id: "emociones", label: "Emociones", icon: "💛", type: "category" },
+          { id: "social", label: "Social", icon: "💬", type: "category" }
+        ]
+      },
+      urgente: {
+        title: "Urgente / Regulación",
+        items: [
+          { label: "Necesito pausa", icon: "⏸️", speak: "Necesito una pausa ahora." },
+          { label: "Mucho ruido", icon: "🔇", speak: "Hay demasiado ruido, necesito bajar el estímulo." },
+          { label: "Estoy saturado", icon: "🧠", speak: "Me siento saturado y necesito calma." },
+          { label: "Ayuda ahora", icon: "🆘", speak: "Necesito ayuda ahora." }
+        ]
+      },
+      fisicas: {
+        title: "Necesidades físicas",
+        items: [
+          { label: "Agua", icon: "💧", speak: "Quiero agua." },
+          { label: "Comida", icon: "🍽️", speak: "Tengo hambre." },
+          { label: "Baño", icon: "🚻", speak: "Necesito ir al baño." },
+          { label: "Descanso", icon: "🛋️", speak: "Necesito descansar." }
+        ]
+      },
+      emociones: {
+        title: "Emociones",
+        items: [
+          { label: "Tranquilo", icon: "🌿", speak: "Estoy tranquilo." },
+          { label: "Incómodo", icon: "😕", speak: "Me siento incómodo." },
+          { label: "Ansioso", icon: "💓", speak: "Me siento ansioso." },
+          { label: "Contento", icon: "☀️", speak: "Estoy contento." }
+        ]
+      },
+      social: {
+        title: "Social",
+        items: [
+          { label: "Sí", icon: "✅", speak: "Sí." },
+          { label: "No", icon: "❌", speak: "No." },
+          { label: "Espera", icon: "⏳", speak: "Espera un momento, por favor." },
+          { label: "No entiendo", icon: "❓", speak: "No entiendo, ¿puedes explicarlo más simple?" }
+        ]
+      }
+    };
 
+    // 2. ESTADO Y PREFERENCIAS
+    const THEMES = [
+      { key: "dark", label: "Oscuro" },
+      { key: "light", label: "Claro suave" },
+      { key: "contrast", label: "Alto contraste" }
+    ];
+
+    const FONTS = [
+      { key: "lexend", label: "Lexend" },
+      { key: "atkinson", label: "Atkinson" },
+      { key: "verdana", label: "Verdana" }
+    ];
+
+    let currentCategory = "root";
+    let themeIndex = 0;
+    let fontIndex = 0;
+
+    const boardEl = document.getElementById("board");
+    const backBtn = document.getElementById("btn-back");
+    const fontBtn = document.getElementById("btn-font");
+    const themeBtn = document.getElementById("btn-theme");
+    const stopBtn = document.getElementById("btn-stop");
+
+    // 3. SÍNTESIS DE VOZ (Web Speech API)
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel(); // Evita colas largas o superposición
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "es-ES";
+      utterance.rate = 0.95; // Ligeramente pausado para mayor claridad
+
+      const voices = window.speechSynthesis.getVoices();
+      const spanishVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+      if (spanishVoice) utterance.voice = spanishVoice;
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    // 4. RENDERIZADO DEL TABLERO
+    function renderBoard() {
+      const view = BOARD_DATA[currentCategory] || BOARD_DATA.root;
+      boardEl.innerHTML = "";
+
+      backBtn.style.visibility = currentCategory === "root" ? "hidden" : "visible";
+
+      view.items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "caa-btn";
+        btn.type = "button";
+        btn.innerHTML = `<span class="caa-icon" aria-hidden="true">${item.icon}</span><span>${item.label}</span>`;
+
+        btn.addEventListener("click", () => {
+          if (item.type === "category") {
+            currentCategory = item.id;
+            renderBoard();
+          } else {
+            speakText(item.speak || item.label);
+          }
+        });
+
+        boardEl.appendChild(btn);
+      });
+    }
+
+    // 5. CONTROLES DE ACCESIBILIDAD
+    fontBtn.addEventListener("click", () => {
+      fontIndex = (fontIndex + 1) % FONTS.length;
+      const font = FONTS[fontIndex];
+      document.documentElement.setAttribute("data-font", font.key);
+      fontBtn.textContent = `Aa: ${font.label}`;
+    });
+
+    themeBtn.addEventListener("click", () => {
+      themeIndex = (themeIndex + 1) % THEMES.length;
+      const theme = THEMES[themeIndex];
+      document.documentElement.setAttribute("data-theme", theme.key);
+      themeBtn.textContent = `Tema: ${theme.label}`;
+    });
+
+    stopBtn.addEventListener("click", stopSpeech);
+
+    // Precarga de voces en algunos navegadores
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+
+    renderBoard();
+  </script>
   <script>
     // En el siguiente paso agregaremos la lógica aquí
   </script>
