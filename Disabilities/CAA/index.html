@@ -1,56 +1,75 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark" data-font="lexend">
+<html lang="es" data-theme="light" data-font="lexend">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Voz CAA</title>
+  <title>Mi Voz CAA — Neuroworkers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   
   <style>
     :root {
       --font-main: 'Lexend', sans-serif;
       --radius: 16px;
       --spacing: 16px;
+      --shadow-offset: 4px;
     }
 
-    [data-theme="dark"] {
-      --bg-color: #121212;
-      --surface-color: #1E1E1E;
-      --text-color: #E0E0E0;
-      --muted-text: #B3B3B3;
-      --border-color: #333333;
-      --accent-stop: #8C3B3B;
-      --accent-stop-text: #FFFFFF;
-      --accent-edit: #3B5B6E;
-    }
-
+    /* 1. TEMA CLARO OFICIAL (Por defecto) */
     [data-theme="light"] {
-      --bg-color: #F4F4F0;
-      --surface-color: #FFFFFF;
-      --text-color: #2C2C2C;
-      --muted-text: #595959;
-      --border-color: #D1D1CB;
-      --accent-stop: #C85A5A;
-      --accent-stop-text: #FFFFFF;
-      --accent-edit: #4A6D82;
+      --bg-color: #FFF8EB;
+      --surface-color: #FFF8EB;
+      --surface-secondary: #F5D7A1;
+      --text-color: #1A1A1A;
+      --muted-text: #3A3A3A;
+      --border-color: #1A1A1A;
+      --accent-primary: #7A004B;
+      --accent-primary-text: #FFF8EB;
+      --accent-secondary: #1D39A8;
+      --accent-stop: #7A004B;
+      --accent-stop-text: #FFF8EB;
+      --focus-color: #1D39A8;
     }
 
+    /* 2. TEMA OSCURO OFICIAL */
+    [data-theme="dark"] {
+      --bg-color: #141414;
+      --surface-color: #1F1F1F;
+      --surface-secondary: #2A2A2A;
+      --text-color: #FFF8EB;
+      --muted-text: #E5DEC9;
+      --border-color: #FF66B2;
+      --accent-primary: #FF66B2;
+      --accent-primary-text: #141414;
+      --accent-secondary: #8CA8FF;
+      --accent-stop: #7A004B;
+      --accent-stop-text: #FFF8EB;
+      --focus-color: #8CA8FF;
+    }
+
+    /* 3. MODO ALTO CONTRASTE (Extensión de accesibilidad para el tablero) */
     [data-theme="contrast"] {
       --bg-color: #000000;
       --surface-color: #000000;
+      --surface-secondary: #141414;
       --text-color: #FFFF00;
       --muted-text: #FFFF00;
       --border-color: #FFFF00;
+      --accent-primary: #FFFF00;
+      --accent-primary-text: #000000;
+      --accent-secondary: #FFFFFF;
       --accent-stop: #FFFFFF;
       --accent-stop-text: #000000;
-      --accent-edit: #FFFF00;
+      --focus-color: #FFFFFF;
     }
 
-    [data-font="lexend"] { --font-main: 'Lexend', sans-serif; }
-    [data-font="atkinson"] { --font-main: 'Atkinson Hyperlegible', sans-serif; }
-    [data-font="verdana"] { --font-main: Verdana, sans-serif; }
+    /* TIPOGRAFÍAS OFICIALES Y RESPALDOS */
+    [data-font="lexend"] { --font-main: 'Lexend', 'Open Sans', Verdana, Arial, sans-serif; }
+    [data-font="atkinson"] { --font-main: 'Atkinson Hyperlegible', 'Open Sans', Verdana, Arial, sans-serif; }
+    [data-font="opensans"] { --font-main: 'Open Sans', Verdana, Arial, sans-serif; }
+    [data-font="verdana"] { --font-main: Verdana, Arial, sans-serif; }
+    [data-font="arial"] { --font-main: Arial, sans-serif; }
 
     * {
       box-sizing: border-box;
@@ -69,6 +88,13 @@
       min-height: 100vh;
     }
 
+    /* Foco visible por teclado (WCAG) */
+    :is(button, select, input, dialog):focus-visible {
+      outline: 3px solid var(--focus-color);
+      outline-offset: 2px;
+    }
+
+    /* Barra superior */
     header {
       display: flex;
       flex-wrap: wrap;
@@ -88,32 +114,37 @@
     }
 
     .btn-small {
-      background-color: var(--bg-color);
+      background-color: var(--surface-secondary);
       color: var(--text-color);
       border: 2px solid var(--border-color);
+      box-shadow: 2px 2px 0 var(--border-color);
       padding: 8px 12px;
       border-radius: 8px;
       font-family: var(--font-main);
       font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
-      max-width: 220px;
+      max-width: 240px;
     }
 
     .btn-small.active-edit {
-      border-color: var(--accent-edit);
-      outline: 2px solid var(--accent-edit);
+      background-color: var(--accent-primary);
+      color: var(--accent-primary-text);
+      border-color: var(--border-color);
     }
 
+    /* Barra de edición */
     .edit-toolbar {
       display: none;
       flex-wrap: wrap;
       gap: 8px;
       padding: 12px var(--spacing);
-      background-color: var(--surface-color);
-      border-bottom: 2px solid var(--border-color);
+      background-color: var(--surface-secondary);
+      border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--border-color);
       max-width: 800px;
-      width: 100%;
-      margin: 12px auto 0;
+      width: calc(100% - 32px);
+      margin: 16px auto 0;
       border-radius: var(--radius);
     }
 
@@ -121,6 +152,7 @@
       display: flex;
     }
 
+    /* Cuadrícula principal */
     main {
       flex: 1;
       padding: var(--spacing);
@@ -145,6 +177,7 @@
       background-color: var(--surface-color);
       color: var(--text-color);
       border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--border-color);
       border-radius: var(--radius);
       padding: 20px;
       min-height: 146px;
@@ -158,8 +191,14 @@
       gap: 10px;
     }
 
+    .caa-card:first-child .caa-btn,
+    .caa-btn[data-category="urgente"] {
+      background-color: var(--surface-secondary);
+    }
+
     .caa-btn:active {
-      opacity: 0.75;
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0 var(--border-color);
     }
 
     .caa-icon {
@@ -176,7 +215,7 @@
 
     .caa-label-es {
       font-size: 1.25rem;
-      font-weight: 600;
+      font-weight: 700;
       display: block;
     }
 
@@ -188,24 +227,27 @@
     }
 
     .btn-delete {
-      margin-top: 6px;
+      margin-top: 8px;
       align-self: flex-end;
       background-color: var(--accent-stop);
       color: var(--accent-stop-text);
       border: 2px solid var(--border-color);
+      box-shadow: 2px 2px 0 var(--border-color);
       border-radius: 8px;
       padding: 6px 10px;
       font-family: var(--font-main);
       font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
     }
 
-    /* Modal simple para crear botón */
+    /* Modal para crear botón */
     dialog {
       margin: auto;
       padding: 24px;
       border-radius: var(--radius);
       border: 2px solid var(--border-color);
+      box-shadow: 6px 6px 0 var(--border-color);
       background-color: var(--surface-color);
       color: var(--text-color);
       font-family: var(--font-main);
@@ -214,7 +256,7 @@
     }
 
     dialog::backdrop {
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(20, 20, 20, 0.72);
     }
 
     .form-group {
@@ -242,6 +284,7 @@
       margin-top: 16px;
     }
 
+    /* Barra inferior fija */
     footer {
       position: sticky;
       bottom: 0;
@@ -258,13 +301,24 @@
       background-color: var(--accent-stop);
       color: var(--accent-stop-text);
       border: 2px solid var(--border-color);
+      box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--border-color);
       border-radius: var(--radius);
       padding: 18px;
       font-family: var(--font-main);
       font-size: 1.2rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      .caa-btn:active {
+        transform: none;
+      }
     }
   </style>
 </head>
@@ -279,7 +333,7 @@
         <option value="">Voz automática</option>
       </select>
       <button id="btn-font" class="btn-small" aria-label="Cambiar tipo de letra">Aa: Lexend</button>
-      <button id="btn-theme" class="btn-small" aria-label="Cambiar tema de color">Tema: Oscuro</button>
+      <button id="btn-theme" class="btn-small" aria-label="Cambiar tema de color">Tema: Claro</button>
     </div>
   </header>
 
@@ -392,15 +446,17 @@
     };
 
     const THEMES = [
+      { key: "light", label: "Claro" },
       { key: "dark", label: "Oscuro" },
-      { key: "light", label: "Claro suave" },
       { key: "contrast", label: "Alto contraste" }
     ];
 
     const FONTS = [
       { key: "lexend", label: "Lexend" },
       { key: "atkinson", label: "Atkinson" },
-      { key: "verdana", label: "Verdana" }
+      { key: "opensans", label: "Open Sans" },
+      { key: "verdana", label: "Verdana" },
+      { key: "arial", label: "Arial" }
     ];
 
     let currentCategory = "root";
@@ -559,6 +615,7 @@
         const btn = document.createElement("button");
         btn.className = "caa-btn";
         btn.type = "button";
+        if (item.id) btn.dataset.category = item.id;
 
         const visual = item.imageData
           ? `<img class="caa-img" src="${item.imageData}" alt="">`
